@@ -1,0 +1,72 @@
+services:
+  test-postgres:
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    profiles: ["test"]
+    environment:
+      POSTGRES_DB: laravel_test
+      POSTGRES_USER: laravel
+      POSTGRES_PASSWORD: test-password
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U laravel -d laravel_test"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    networks: [backend]
+
+  test-redis:
+    image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    profiles: ["test"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    networks: [backend]
+
+  tests:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: development
+    profiles: ["test"]
+    working_dir: /var/www/html
+    environment:
+      APP_ENV: testing
+      APP_DEBUG: "true"
+      APP_KEY: "base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+      COMPOSER_MAX_PARALLEL_HTTP: "4"
+      DB_CONNECTION: pgsql
+      DB_HOST: test-postgres
+      DB_PORT: 5432
+      DB_DATABASE: laravel_test
+      DB_USERNAME: laravel
+      DB_PASSWORD: test-password
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      REDIS_HOST: test-redis
+      REDIS_PORT: 6379
+    volumes:
+      - ./src:/var/www/html
+      - test_vendor:/var/www/html/vendor
+      - test_node_modules:/var/www/html/node_modules
+    command:
+      - bash
+      - -lc
+      - |
+        set -e
+        composer install --no-interaction --prefer-dist
+        npm ci --no-audit --no-fund
+        php artisan migrate:fresh --force
+        composer ci:check
+        npm run build
+    depends_on:
+      test-postgres:
+        condition: service_healthy
+      test-redis:
+        condition: service_healthy
+    networks: [backend]
+
+volumes:
+  test_vendor:
+  test_node_modules:

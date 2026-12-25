@@ -1,0 +1,55 @@
+{
+  "name": "ProjectOne Laravel React",
+  "dockerComposeFile": [
+    "../docker-compose.yml",
+    "docker-compose.devcontainer.yml"
+  ],
+  "service": "app",
+  "workspaceFolder": "/workspace",
+  "shutdownAction": "stopCompose",
+  "overrideCommand": false,
+  "forwardPorts": [8080, 5173, 6001],
+  "portsAttributes": {
+    "8080": { "label": "Laravel application" },
+    "5173": { "label": "Vite HMR" },
+    "6001": { "label": "Reverb WebSocket" }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "amiralizadeh9480.laravel-extra-intellisense",
+        "bmewburn.vscode-intelephense-client",
+        "devsense.composer-php-vscode",
+        "onecentlin.laravel-blade",
+        "ryannaddy.laravel-artisan",
+        "shufo.vscode-blade-formatter",
+        "xdebug.php-debug",
+        "bradlc.vscode-tailwindcss",
+        "dbaeumer.vscode-eslint",
+        "rvest.vs-code-prettier-eslint",
+        "editorconfig.editorconfig",
+        "ckolkman.vscode-postgres",
+        "mikestead.dotenv",
+        "ms-azuretools.vscode-containers",
+        "ms-azuretools.vscode-docker",
+        "redis.redis-for-vscode",
+        "william-voyek.vscode-nginx",
+        "nhedger.inertia"
+
+        /*         "bmewburn.vscode-intelephense-client",
+        "xdebug.php-debug",
+        "bradlc.vscode-tailwindcss",
+        "esbenp.prettier-vscode",
+        "dbaeumer.vscode-eslint",
+        "ms-azuretools.vscode-docker",
+        "onecentlin.laravel-blade" */
+      ],
+      "settings": {
+        "editor.formatOnSave": true,
+        "files.eol": "\n",
+        "typescript.tsdk": "/var/www/html/node_modules/typescript/lib"
+      }
+    }
+  },
+  "postCreateCommand": "cd /var/www/html && php artisan about"
+}

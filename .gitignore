@@ -1,0 +1,13 @@
+/.env
+/.env.*
+!/.env.example
+!/.env.production.example
+/src/.env
+/src/.env.*
+!/src/.env.example
+/docker-compose-failure.log
+/backups/
+/.release-images
+/.deploy-images
+.DS_Store
+/ignoreMDfiles/
