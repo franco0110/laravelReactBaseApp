@@ -94,7 +94,7 @@ USER www-data
 CMD ["php-fpm"]
 
 # Nginx production image contains only public assets, not application secrets/source.
-FROM nginx:1.28-alpine@sha256:a8b39bd9cf0f83869a2162827a0caf6137ddf759d50a171451b335cecc87d236 AS nginx-production
+FROM nginx:1.31-alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8 AS nginx-production
 
 COPY docker/nginx/production.conf /etc/nginx/conf.d/default.conf
 COPY --from=frontend-build /var/www/html/public/ /var/www/html/public/
